@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "T2.5: exact all-capacity three-block sponge reseeding fiber min(r^3, max((c-1)r^2-(c-2)r, c(r-1)^2)) for every c >= 3 and r >= 2",
+  "claim": "Theorem ReseedGeneralCapacity.reseed_all_capacity_three_block_exact_frontier (Lean 4.36.0, Mathlib only, no dependencies; baseline-only statement with zero submission-defined symbols) determines the exact worst-case three-block post-compromise sponge reseeding fiber for every capacity c >= 3 and every finite additive rate group R of order r = |R| >= 2. Across all permutations P in Perm(R x Fin c), compromised states x, and squeezed rate targets v, the number of three-block sequences a : Fin 3 -> R whose foldl output rate equals v is at most F*(c, r) = min(r^3, max((c - 1) * r^2 - (c - 2) * r, c * (r - 1)^2)), and this bound is attained. The theorem also establishes the complete three-regime phase diagram: (1) total collapse F*(c, r) = r^3 holds iff r + 2 <= c (every three-block input hits v); (2) for c - 1 <= r <= c + 1, the cyclic-regime value (c - 1) * r^2 - (c - 2) * r strictly dominates c * (r - 1)^2 and stays strictly below r^3; (3) for r >= c + 2, the asymmetric-regime value c * (r - 1)^2 strictly dominates (c - 1) * r^2 - (c - 2) * r and stays strictly below r^3. Finally, for every block count m + 1 (m >= 1) with r + m <= c, an explicit (m + 1)-cycle composed with a disjoint involution attains full collapse r^(m + 1).",
+  "novelty": "Credited #2093 solved binary capacity c = 2 for all block counts, and credited #3927 solved the single slice c = 3, r >= 3 for three fresh blocks while explicitly leaving all c >= 4 (and r = 2) open. This submission closes every capacity c >= 3 and every rate order r >= 2 in one uniform theorem, uncovering the exact three-regime phase diagram that is invisible at c = 3, r >= 3: a total-collapse regime F* = r^3 for r <= c - 2 (generalized to arbitrary depth m + 1 whenever r + m <= c), an intermediate cyclic regime (c - 1) * r^2 - (c - 2) * r on c - 1 <= r <= c + 1 (beating the asymmetric bound by exactly 1 at r = c + 1), and the large-rate asymmetric regime c * (r - 1)^2 for r >= c + 2 (beating the cyclic bound by exactly c at r = c + 2). Instead of c = 3 case enumeration, the upper bound uses an exact matrix reduction K >= B (doubly-r matrix K, column-stochastic 0-1 target matrix B, mu[i] = sum_t B[i,t]) that collapses all mu vectors into three uniform cases: max mu <= c - 2 (immediate (c - 2) * r^2 bound), max mu = c - 1 (single-row saturation forces (K^2)[i0, i1] <= r(r - 1)), and max mu = c (bilinear four-corner bound giving (K^2)[i0, i*] <= (r - 1)^2). Sharpness uses three uniform cycle-plus-involution constructions transported via Fintype.equivFin R (works for arbitrary non-abelian AddGroup R).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/3927",
+      "relationship": "Credited c = 3, r >= 3 three-block exact fiber max(3(r-1)^2, 2r^2-r); its limitations explicitly leave c >= 4 open. This submission resolves all c >= 3 and r >= 2 uniformly, revealing the total-collapse regime r <= c - 2 and universal phase boundaries r = c - 2 and r = c + 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/2093",
+      "relationship": "Credited binary-capacity c = 2 exact fiber r^m + (r - 2)^m for all m + 1 blocks; left c >= 3 open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1629",
+      "relationship": "Merged strict-deficit result showing the capacity cap c * r^s is never attained for two or more fresh blocks. This record determines the exact worst-case fiber for three blocks at every c >= 3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1125",
+      "relationship": "Credited baseline cap min(r^(s+1), c * r^s) in the same foldl sponge reseeding model. This theorem sharpens the three-block cap to its exact value for every c >= 3, r >= 2."
+    }
+  ],
+  "research_direction": "T2.5 sponge reseeding after state compromise: exact all-capacity worst-case fiber",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/3927",
+        "title": "T2.5: ternary-capacity sponge reseeding exact worst-case fiber max(3(r-1)^2, 2r^2-r) for three fresh blocks",
+        "authors": [
+          "ages1982"
+        ],
+        "relationship": "Resolved c = 3, r >= 3 for three blocks and left c >= 4 open; generalized here to all c >= 3 and r >= 2 with full three-regime classification.",
+        "priority_evidence": "Merged pq-theory PR #3927 on canonical research branch before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/2093",
+        "title": "T2.5: binary-capacity sponge reseeding exact worst-case fiber r^m+(r-2)^m for m+1 fresh blocks",
+        "authors": [
+          "pq-theory contributor"
+        ],
+        "relationship": "Resolved c = 2 for all block counts and left c >= 3 open.",
+        "priority_evidence": "Merged pq-theory PR #2093 on canonical research branch before this submission."
+      }
+    ],
+    "discovery_basis": "Starting from the open c >= 4 question in credited #3927 and #2093, reformulated the permutation constraint as K = B + K' (row sums r - mu[i], col sums r - 1) and solved the resulting transportation problem exactly for c = 2..5, r = 2..9, discovering the universal formula min(r^3, max((c-1)r^2-(c-2)r, c(r-1)^2)) and its uniform algebraic proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t2-5-reseed-all-capacity-three-block-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/t2-5-reseed-all-capacity-three-block-exact-frontier.json --lean on the pinned verifier. Selected theorem: ReseedGeneralCapacity.reseed_all_capacity_three_block_exact_frontier (Mathlib only, no dependencies; axioms propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the universal all-capacity three-block fiber formula, the K >= B bilinear four-corner upper-bound proof, and the three uniform cycle-plus-involution constructions (including the general m-step collapse construction), verified locally in Lean 4.36.0 with --trust=0 -DwarningAsError=true and leanchecker."
+  },
+  "limitations": "Determines the exact worst-case fiber for three fresh blocks at every capacity c >= 3 and rate order r >= 2, plus total-collapse sufficiency r + m <= c for arbitrary block count m + 1; the exact worst-case fiber for four or more fresh blocks (m >= 3) with c >= 3 and r + m > c remains open. Worst-case over all public permutations P in Perm(R x Fin c) with uniform fresh blocks and exact known compromised state, matching #1125/#1629/#2093/#3927; no claim is made for Keccak-f itself or for quantum adversaries, and no milestone statement_hash is claimed."
+}
