@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "T1 Exact eviction rule for memoized VCVio Merkle roots and authentication paths under a shared lazy oracle",
+  "claim": "An adaptive client requests native merkleRootM and authPathM computations at arbitrary heights, addresses and leaf-family versions. The ordinary service runs each request against a shared lazy oracle. A second implementation also memoizes complete answers by request and privately records the multiset of raw queries made while filling each memo row. Clients receive only the native root or sibling list. Starting with an empty memo and arbitrary raw cache, both executions agree on the result and entire final raw cache in the underlying monad. Take any reachable pair of caches from that first run and delete arbitrary rows from either table. The two implementations, both started from the pruned raw cache, agree for every adaptive continuation if and only if every raw key recorded by every retained memo row is still present. Thus the union of the surviving footprints is the least set of raw rows to keep. Conversely, for a fixed set of retained raw rows one can keep exactly those memo entries whose dependencies survive. The theorem holds for the fixed answer handler, including effectful and partial handlers. No distinct-key, fixed-price or non-adaptivity assumption is needed.",
+  "novelty": "The difficulty is that the dependency trace is internal, includes hits, and may be chosen adaptively by earlier answers. The proof maintains partial replay for every entry of a growing second cache across arbitrary oracle programs. A writer records key multiplicities inside the free callback and a projection hides them from clients. A branch induction shows the exact success condition after deletions. Necessity uses just a plain single request. An outer hit must match a direct run returning the same answer with precisely the starting raw cache. That run's own final-cache replay forces all its dependencies to be present, even when the lower handler could have returned exactly the old answer on a miss. This gives a two-sided criterion for all pairs of subcaches after real executions. It includes empty paths, shared keys, repeated requests and distinct leaf families.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/Monadic.lean#L64-L91",
+      "relationship": "Uses the native effectful root and path programs. The second cache and pruning equivalence are new."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/RandomOracle/CachePartial.lean#L142-L189",
+      "relationship": "Cached runs settle their partial replay and replay is stable under growth. The new iff handles deletion from both levels."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/CachingOracle.lean#L88-L115",
+      "relationship": "Uses the standard one-step hit and miss equations at two separate levels."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/WriterCost/Fusion.lean#L62-L78",
+      "relationship": "Uses writer fusion to transport recorded key multisets from free programs into partial cache replay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/5182",
+      "relationship": "My submission on reading checked openings from one full tree keeps a growing shared cache. This work uses no prebuilt tree. It treats dynamic root and path requests and determines when deleting entries is sound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/4601",
+      "relationship": "Counts distinct raw cache misses. The eviction condition here must include earlier cache hits as dependencies, even when they cost zero forwarded queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/4254",
+      "relationship": "Characterizes acceptance of a fixed batch verifier in a cache. Here both tables arise from arbitrary adaptive client executions and can be pruned independently."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/5128",
+      "relationship": "Prior submission on replay in a fixed cache frame. This proof derives the exact key requirement under deletion from dynamically generated memo entries and hides the trace from the client."
+    }
+  ],
+  "research_direction": "Summit T1, state retention and replay in the lazy shared-oracle model for addressed XMSS and FORS Merkle subroutines.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/Monadic.lean",
+        "title": "Effectful natural-number-indexed perfect Merkle trees",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "Uses the exact merkleRootM and authPathM callbacks as interleavable requests indexed by leaf family, height, address and kind.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/RandomOracle/CachePartial.lean",
+        "title": "Reading a lazy random-oracle run off its cache",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "relationship": "Builds on replay and cache extension lemmas, with a new necessity argument from single-request observational equivalence.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/CachingOracle.lean",
+        "title": "Caching oracle",
+        "authors": [
+          "Devon Tuma and Quang Dao"
+        ],
+        "relationship": "Composes two native caching handlers around a trace-bearing callback and hides the second state and dependency multiset.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/WriterCost/Fusion.lean",
+        "title": "Writer-cost fusion",
+        "authors": [
+          "Alexander Hicks and Devon Tuma"
+        ],
+        "relationship": "Uses the generic writer fusion law to certify the actual multiset recorded on an outer miss.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned VCVio cache, writer and addressed Merkle APIs. Checked the saved 4,207-entry theory evidence index, 196 open PR titles and local research records at dadc9ea9 for cache replay, memoization, eviction, subcache, footprints, path updates and retained trees. Compared #5182, #5128, #4601, #4254 and #2867. This review is bounded by the available snapshots and cannot exclude concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-cache-eviction.json",
+    "reproduce": "Run pnp check research/submissions/merkle-cache-eviction.json --lean with the pinned pq-theory Policy v7 environment on Lean 4.36.0. Check MemoScope.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to develop the two-cache execution invariant, the exact adaptive support criterion after deletion, the ordinary-client projection and single-request converse. The theorem instantiates those proofs on pinned native root and authentication path programs. No submitted research bundle is imported."
+  },
+  "limitations": "Both continuations begin at the same pruned raw table. The theorem does not equate an execution after deletion with one preserving the original oracle history. Rows can be deleted, never rewritten. The observation includes the raw cache and underlying effects. If only root bytes are observed, retaining all these keys may be unnecessary. The result uses ordinary classical programs, a lawful monad and exact MonadAttach. Storing multisets costs space. No runtime, memory-size optimum for traces, quantum security or signature unforgeability bound is claimed."
+}
