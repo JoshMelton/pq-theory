@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "T1 Adaptive Merkle openings from one retained tree preserve the complete run and exactly one root charge per check",
+  "claim": "Consider any VCVio perfect Merkle subtree of height h at index t. Build its root under a shared query cache starting in any state. An arbitrary client sees the root and may adaptively request checked openings at any of the 2^h leaf positions, interleaved with public cached queries and separate auxiliary effects. A checked opening runs the leaf program, intrinsicAuthPathM and climbM, returning the leaf, ordered path and recomputed root. AdaptiveOpen.result proves equality of this full execution with one that retains treeM and answers every such request by direct tree lookup and generateProof. The pure read is tagged with the actual charge of the initial root, independently of position and history. The equality includes the client output, initial charge, subsequent charge and full final cache in the same base monad. Charges range over any additive commutative monoid, with arbitrary query weights paid before cache lookup and independent public-call weights. Singleton multiset weights account for each raw query with multiplicity. Unit weights with zero public charges give one complete root call count for every checked opening, including repetitions. Leaf and node programs can issue variable numbers of queries and may share keys.",
+  "novelty": "The native root projection fixes the initial schedule. The native settled-path cost offset compares one root with a leaf and climb when the path has already been settled. Here the starting cache is arbitrary. An induction on a successful weighted tree traversal produces the exact stored leaf and reversed native proof and partitions the realized tally into the leaf program, sibling subtrees and climb. This works for any commutative charge, including per-key multiplicities. A second induction on the client uses writer fusion and cache extension to preserve that same scored traversal across interleaved public requests. Consequently one retained native tree plus a fixed accounting entry per request replaces the entire interactive checking oracle, including clients whose next request depends on the previous reply. There is no per-request settlement hypothesis, fixed transcript, uniform callback price or disjointness premise.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/Monadic.lean#L223-L231",
+      "relationship": "Native treeM and merkleRootM projection used for initial construction. The client and the equality of the later opening charges are additional."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/CacheRefinement/Cost.lean#L216-L257",
+      "relationship": "Closest upstream comparison. Its natural-number offset for one supplied settled path motivates the charge partition. Our proof starts before construction, handles general commutative charges and materializes every adaptive reply."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/RandomOracle/CachePartial.lean#L142-L189",
+      "relationship": "Base replay, monotone caches and support of cached runs. These tools transfer the scored tree invariant to adaptive continuations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/5128",
+      "relationship": "Related submission on one cache frame and path settlement. Our result begins with any cache and compares two complete client programs plus their raw charges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/4601",
+      "relationship": "Counts forwarded queries after caching. The tally here records raw calls before cache lookup and can retain each key multiplicity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/4254",
+      "relationship": "Replays a fixed batch verifier from its execution tree. Our client obtains honest proofs and recomputed roots from a shared full tree with arbitrary public interactions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/5168",
+      "relationship": "My earlier result indexes cumulative extraction logs to preserve checkpoint outputs. This work treats the honest construction and opening programs and uses no extractor or address buckets."
+    }
+  ],
+  "research_direction": "Summit T1, exact shared-oracle accounting for the addressed Merkle layer used by XMSS and FORS under adaptive opening requests.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/Monadic.lean",
+        "title": "Effectful natural-number-indexed perfect Merkle trees",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "Uses the native effectful callbacks and root projection, then relates their checked openings to stored full-tree reads.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/CacheRefinement/Cost.lean",
+        "title": "The exact query charge of settled sibling subtrees",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "relationship": "Prior single-path natural-number comparison. The new induction identifies each stored proof while accounting for arbitrary commutative charges and every adaptive continuation.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/27feb655b193341c6405d05ec4b0028284b44779/VCVio/OracleComp/QueryTracking/RandomOracle/CachePartial.lean",
+        "title": "Reading a lazy random-oracle run off its cache",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "relationship": "Uses generic cached support and replay facts on programs that carry their own accumulated charge.",
+        "priority_evidence": "Pinned VCVio 27feb655b193341c6405d05ec4b0028284b44779."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned VCVio natural-indexed Merkle, partial-cache and charge modules. Searched 4,195 theory evidence records, 207 open research titles and the research checkout at dadc9ea9 for merkleRootM, treeM, intrinsicAuthPathM, climbM, cache replay and cost. Compared the scope of #5128 and the records for #4601, #4254 and #5168. This bounded review cannot rule out parallel work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/adaptive-merkle-opening-replay.json",
+    "reproduce": "Run pnp check research/submissions/adaptive-merkle-opening-replay.json --lean with the pinned pq-theory Policy v7 environment on Lean 4.36.0. Check AdaptiveOpen.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to design and formalize the scored traversal partition, direct leaf and path retrieval, replay invariant under arbitrary public interleavings and the complete adaptive execution equality. The artifact uses only pinned baseline imports."
+  },
+  "limitations": "A checked opening includes the selected leaf, all sibling computations and the climb. Generating the path alone can cost less. The writer charges raw requests before cache lookup, including hits. The optimized read issues no such requests and retains the original charge as an accounting entry. No reduction in forwarded misses, storage use or wall-clock time is claimed. Retaining the tree requires space for its labels. Commutative charges do not encode query order. The cache grows without invalidation, and the base monad has LawfulMonad and exact MonadAttach instances. This is a classical execution and cost equivalence for honest openings. Quantum security, unforgeability and the enrolled T1 milestones remain open here."
+}
